@@ -9,3 +9,4 @@
 - Los estilos iniciales definen fuente, márgenes y CSS. La interfaz muestra sus atributos y permite seleccionarlos al exportar.
 - La API está restringida a loopback y usa un único espacio editorial local. Usuarios independientes y autenticación no están incluidos.
 - La interfaz usa actualizaciones por sondeo para progreso y notificaciones. El perfil GPU requiere una comprobación con el controlador del anfitrión.
+- El núcleo usa `sqlite3` y migración inicial por `PRAGMA user_version`. La configuración prevista con SQLAlchemy y Alembic queda pendiente.
