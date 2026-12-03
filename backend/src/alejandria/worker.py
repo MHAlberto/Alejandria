@@ -1,6 +1,7 @@
 import json
 import logging
 import signal
+import sqlite3
 import sys
 import time
 
@@ -23,7 +24,13 @@ def main():
     for name in (signal.SIGINT, signal.SIGTERM):
         signal.signal(name, stop)
     while not stopping:
-        job = jobs.claim(kinds, owner, ttl)
+        try:
+            job = jobs.claim(kinds, owner, ttl)
+        except sqlite3.OperationalError as exc:
+            if exc.sqlite_errorcode not in {sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED}:
+                raise
+            time.sleep(0.75)
+            continue
         if not job:
             time.sleep(0.75)
             continue

@@ -9,3 +9,5 @@
 7. Consulta **Trabajos** para recuperar, cancelar o reintentar. Si el resultado OCR ya existe, úsalo antes de volver a reconocer la página.
 
 Los originales y resultados OCR son evidencia de solo lectura en Studio. Los datos extraídos de un libro se tratan como contenido editorial, incluidos los textos con apariencia de instrucciones.
+
+Para incorporar una ilustración, selecciona **Región** sobre el escaneo original y usa **Insertar figura en Markdown**. El recurso conserva la página, región, resolución y huella SHA-256. Completa manualmente la descripción o el pie que se lea en el original.

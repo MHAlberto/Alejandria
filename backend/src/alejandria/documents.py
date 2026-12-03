@@ -204,7 +204,7 @@ def reconstruct(book_id, run, expected, chapter=None):
         # Preserve all tokens and hyphens. Only flatten OCR line breaks within paragraphs.
         paragraphs = [" ".join(block.splitlines()) for block in record["text"].strip().split("\n\n")]
         anchor = f"p-{page}-ocr-{run[:8]}"
-        pieces.append(f"<!-- {anchor} -->\n\n" + "\n\n".join(paragraphs))
+        pieces.append(f"<!-- {anchor} -->\n\n" + (record.get("markdown") or "\n\n".join(paragraphs)))
         origin.append({"anchor": anchor, "page": page, "run": run, "chapter": chapter})
     return core.save_manuscript(book_id, "\n\n".join(pieces) + "\n", expected, origin)
 

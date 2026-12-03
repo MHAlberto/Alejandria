@@ -134,9 +134,12 @@ def run_export(job, owner, ttl):
                 run(["java", "-jar", "/usr/share/java/epubcheck.jar", str(temporary)], directory)
             else:
                 template = TEMPLATES[params["template"]]
+                layout = directory / "layout.json"
+                layout.write_text(json.dumps({"margin": {"x": template["margin"], "y": template["margin"]}}),
+                                  encoding="utf-8")
                 run(["pandoc", "-f", "json", "-t", "typst", "--standalone", "--toc",
                      "-V", f"mainfont={template['font']}", "-V", f"fontsize={template['size']}",
-                     "-V", f"margin={template['margin']}",
+                     "--metadata-file", layout.name,
                      *metadata, ast_path.name, "-o", "book.typ"], directory)
                 run(["typst", "compile", "--root", str(directory), "book.typ", temporary.name], directory)
         jobs.checkpoint(job["id"], owner, ttl)

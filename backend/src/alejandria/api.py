@@ -1,5 +1,6 @@
 import json
 import logging
+import os
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, FastAPI, File, Form, Query, Request, UploadFile
@@ -13,8 +14,10 @@ from .contracts import (
 )
 
 app = FastAPI(title="Alejandría", version="0.1.0")
+STUDIO_ORIGINS = {"http://localhost:5173", "http://127.0.0.1:5173"}
+STUDIO_ORIGINS.update(origin for origin in os.getenv("ALEJANDRIA_EXTRA_ORIGINS", "").split(",") if origin)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "api", "testserver"])
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+app.add_middleware(CORSMiddleware, allow_origins=sorted(STUDIO_ORIGINS),
                    allow_methods=["GET", "POST", "PUT"], allow_headers=["Content-Type"])
 router = APIRouter(prefix="/api/v1")
 logger = logging.getLogger("uvicorn.error")
@@ -25,9 +28,8 @@ async def trace(request: Request, call_next):
     request_id = core.identifier()
     # Restrict browser write requests, including simple cross-origin form submissions.
     origin = request.headers.get("origin")
-    if request.method not in {"GET", "HEAD", "OPTIONS"} and origin and origin not in {
-        "http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:8000", "http://127.0.0.1:8000",
-    }:
+    allowed = STUDIO_ORIGINS | {"http://localhost:8000", "http://127.0.0.1:8000"}
+    if request.method not in {"GET", "HEAD", "OPTIONS"} and origin and origin not in allowed:
         return JSONResponse({"detail": "Origen no permitido"}, 403)
     if request.method == "POST" and request.url.path == "/api/v1/books":
         length = request.headers.get("content-length")

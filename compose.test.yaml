@@ -1,4 +1,7 @@
 services:
+  api:
+    environment:
+      ALEJANDRIA_EXTRA_ORIGINS: http://frontend:8080
   tests:
     build:
       context: ./backend

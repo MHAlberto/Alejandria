@@ -7,4 +7,4 @@ services:
   ocr-tesseract:
     image: alejandria-ocr-tesseract:latest
   publisher:
-    image: alejandria-publisher:latest
+    image: ${ALEJANDRIA_TEST_PUBLISHER_IMAGE:-alejandria-publisher:latest}

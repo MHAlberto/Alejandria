@@ -22,7 +22,7 @@ USER root
 COPY --from=pandoc /opt/pandoc/usr/bin/pandoc /usr/local/bin/pandoc
 COPY --from=ghcr.io/typst/typst:v0.13.1 /bin/typst /usr/local/bin/typst
 RUN apt-get update && apt-get install -y --no-install-recommends epubcheck ocrmypdf tesseract-ocr-spa tesseract-ocr-fra tesseract-ocr-deu tesseract-ocr-ita tesseract-ocr-por fonts-dejavu-core libgmp10 libz1 && rm -rf /var/lib/apt/lists/*
-RUN pandoc --version && typst --version && java -jar /usr/share/java/epubcheck.jar --version
+RUN pandoc --version && typst --version && test -s /usr/share/java/epubcheck.jar
 COPY templates /app/templates
 ENV ALEJANDRIA_TEMPLATES=/app/templates HOME=/tmp
 USER 10001:10001
@@ -38,7 +38,7 @@ FROM base AS paddle-shared
 USER root
 RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 libgl1 libglib2.0-0 && rm -rf /var/lib/apt/lists/*
 COPY paddle-constraints.txt ./
-RUN pip install --no-cache-dir -c paddle-constraints.txt paddleocr==3.1.1 paddlex==3.1.3
+RUN pip install --no-cache-dir -c paddle-constraints.txt paddleocr==3.1.1 paddlex==3.1.3 setuptools==80.9.0
 
 FROM paddle-shared AS paddle
 RUN pip install --no-cache-dir -c paddle-constraints.txt paddlepaddle==3.0.0

@@ -77,7 +77,8 @@ test('importa escaneo, ejecuta OCR, revisa Markdown y publica', async ({ page, r
   await Promise.all(queued.map(async ({id}, index) => {
     await expect.poll(async () => {
       const job: Job = await (await request.get('/api/v1/jobs/' + id)).json();
-      return job.error || job.state;
+      if (job.state === 'failed') throw new Error(job.error || 'Falló la exportación');
+      return job.state;
     }, { timeout: 90_000 }).toBe('completed');
     const file = await request.get(api + '/exports/' + id + '/download');
     expect(file.ok()).toBeTruthy();

@@ -78,7 +78,8 @@ def docling_result(path, lang):
                 "bbox": [round(coords.l * scale_x), round(coords.t * scale_y),
                          round((coords.r - coords.l) * scale_x), round((coords.b - coords.t) * scale_y)],
             })
-    return {"text": document.export_to_markdown(), "words": [], "regions": regions,
+    return {"text": document.export_to_text(), "markdown": document.export_to_markdown(),
+            "words": [], "regions": regions,
             "raw": json.dumps(document.export_to_dict(), ensure_ascii=False), "raw_format": "json"}
 
 

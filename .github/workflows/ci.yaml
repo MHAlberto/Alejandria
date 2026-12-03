@@ -13,7 +13,7 @@ jobs:
       - name: Probar backend
         run: docker compose -f compose.yaml -f compose.test.yaml run --build --rm --no-deps tests
       - name: Levantar Studio
-        run: docker compose up -d --build --wait
+        run: docker compose -f compose.yaml -f compose.test.yaml up -d --build --wait
       - name: Probar el flujo real de Studio
         run: docker compose -f compose.yaml -f compose.test.yaml run --build --rm --no-deps browser-tests
       - name: Registros de servicios

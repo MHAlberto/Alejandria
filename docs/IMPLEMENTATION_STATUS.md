@@ -14,6 +14,8 @@
 ## Evidencia ejecutada
 
 - Pytest en Docker: siete pruebas de importación, API, revisiones, recuperación de cola y MCP.
+- Playwright en Chromium: dos pruebas. Una recorre importación, capítulo, OCR Tesseract, corrección Markdown, aprobación, EPUB 3 con EPUBCheck, PDF con Typst y copia buscable con OCRmyPDF. La segunda comprueba errores de red y persistencia del tema.
+- Reinicio de los contenedores de prueba: se volvió a verificar el mismo SHA-256 del original, el capítulo, la revisión y las tres descargas. El cliente MCP pudo consultar estado, procedencia y evidencia OCR antes y después.
 - Inferencia sintética Tesseract en español: CER 0, WER 0. [Medición](../benchmarks/reports/tesseract-synthetic.json)
 - Inferencia sintética en CPU con PaddleOCR PP-OCRv5 Latin y Docling: CER 0, WER 0 en la salida de texto plano. [Medición PaddleOCR](../benchmarks/reports/paddle-synthetic.json) · [Medición Docling](../benchmarks/reports/docling-synthetic-cached.json)
 - Los modelos descargados se reutilizan desde el volumen de Compose. El manifiesto registra hashes medidos para los pesos principales.
