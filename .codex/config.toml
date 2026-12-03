@@ -1,0 +1,3 @@
+[mcp_servers.alejandria]
+command = "docker"
+args = ["compose", "exec", "-T", "api", "python", "-m", "alejandria.mcp"]

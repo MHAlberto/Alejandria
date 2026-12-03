@@ -1,0 +1,7 @@
+services:
+  ocr-paddle:
+    build:
+      target: paddle-gpu
+    environment:
+      ALEJANDRIA_DEVICE: "gpu:0"
+    gpus: all

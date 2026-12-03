@@ -1,0 +1,39 @@
+services:
+  ocr-paddle:
+    profiles: [paddle]
+    build:
+      context: ./backend
+      target: paddle
+    environment:
+      ALEJANDRIA_ENGINE: paddle
+      HOME: /models/paddle
+      PADDLE_PDX_CACHE_HOME: /models/paddle/.paddlex
+      PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK: "True"
+      ALEJANDRIA_DEVICE: cpu
+      OMP_NUM_THREADS: "2"
+    command: ["uvicorn", "alejandria.engine:app", "--host", "0.0.0.0", "--port", "8010", "--limit-concurrency", "4"]
+    volumes: [models:/models]
+    mem_limit: ${ALEJANDRIA_PADDLE_MEMORY:-3g}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8010/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+  ocr-docling:
+    profiles: [docling]
+    build:
+      context: ./backend
+      target: docling
+    environment:
+      ALEJANDRIA_ENGINE: docling
+      HOME: /models/docling
+      HF_HOME: /models/docling/huggingface
+      OMP_NUM_THREADS: "2"
+    command: ["uvicorn", "alejandria.engine:app", "--host", "0.0.0.0", "--port", "8010", "--limit-concurrency", "4"]
+    volumes: [models:/models]
+    mem_limit: ${ALEJANDRIA_DOCLING_MEMORY:-4g}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8010/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5

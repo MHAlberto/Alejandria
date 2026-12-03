@@ -1,0 +1,48 @@
+models:
+  - id: tesseract-debian-fast
+    engine: tesseract
+    name: Debian tessdata_fast
+    version: "4.1.0"
+    languages: [spa, eng, fra, deu, ita, por]
+    license: Apache-2.0
+    url: https://github.com/tesseract-ocr/tessdata_fast
+    sha256: null
+    size: null
+    requirements: CPU
+    path: /usr/share/tesseract-ocr/5/tessdata
+    installation: base-image
+    validation: passed-synthetic
+    last_test: "2026-12-02"
+  - id: paddle-v5-latin
+    engine: paddle
+    name: PP-OCRv5 mobile Latin
+    version: "3.1.1"
+    languages: [spa, eng, fra, deu, ita, por]
+    license: Apache-2.0
+    url: https://github.com/PaddlePaddle/PaddleOCR
+    sha256:
+      PP-OCRv5_mobile_det/inference.pdiparams: afa1820cb16c1fd0dad589d0f8b389139061c1ef6d68019685fd07be997dda5b
+      latin_PP-OCRv5_mobile_rec/inference.pdiparams: 53cdc8b481a7394bb108f96d0fb3432b0a8f392e22c7d18f06dbb2d42b8b25f9
+    size: 12658852
+    requirements: "CPU; perfil GPU experimental"
+    path: /models/paddle/.paddlex
+    installation: first-inference
+    validation: passed-synthetic
+    last_test: "2026-12-02"
+  - id: docling-cpu
+    engine: docling
+    name: Docling layout y TableFormer
+    version: "2.43.0"
+    languages: [spa, eng, fra, deu, ita, por]
+    license: "MIT para código; tarjetas de los pesos por separado"
+    url: https://github.com/docling-project/docling
+    sha256:
+      layout/model.safetensors: 31e60b4709571b613bc8736a9c982fb550d8d7a1809160a68a8282af60c8910b
+      tableformer_accurate.safetensors: 2a7d6c924b3cd12fb99a09280ca9c33a89c5d60b93253617d2e088c1a40374d9
+      tableformer_fast.safetensors: 3119563aab5a7c96fda4d621119b63fd8806272b86c30936d15507616422f718
+    size: 529877880
+    requirements: CPU
+    path: /models/docling/huggingface
+    installation: first-inference
+    validation: passed-synthetic
+    last_test: "2026-12-02"

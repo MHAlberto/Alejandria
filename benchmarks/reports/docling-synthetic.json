@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-02",
+  "engine": "docling",
+  "version": "2.43.0",
+  "model": "Docling layout + TableFormer + Tesseract",
+  "reference": "archivo-sintetico.txt",
+  "params": {
+    "lang": "spa",
+    "dpi": 180,
+    "psm": 6
+  },
+  "device": "cpu",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.36",
+  "cpus": 6,
+  "cer": 0.034482758620689655,
+  "wer": 0.07142857142857142,
+  "seconds": 63.093,
+  "text": "## Archivo de prueba\n\nLa memoria de una ciudad.\n\nUna página para verificar la transcripción.",
+  "note": "La primera inferencia incluye inicialización. Las métricas se calcularon sobre la salida Markdown, incluido el marcador de encabezado."
+}
