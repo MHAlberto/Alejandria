@@ -1,0 +1,21 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  digitization:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validar Compose
+        run: docker compose -f compose.yaml -f compose.engines.yaml --profile paddle --profile docling config --quiet
+      - name: Probar backend
+        run: docker compose -f compose.yaml -f compose.test.yaml run --build --rm --no-deps tests
+      - name: Levantar Studio
+        run: docker compose up -d --build --wait
+      - name: Probar el flujo real de Studio
+        run: docker compose -f compose.yaml -f compose.test.yaml run --build --rm --no-deps browser-tests
+      - name: Registros de servicios
+        if: failure()
+        run: docker compose logs --tail 150

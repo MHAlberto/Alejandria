@@ -1,0 +1,18 @@
+services:
+  tests:
+    build:
+      context: ./backend
+      target: test
+    profiles: [test]
+  browser-tests:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.e2e
+    profiles: [test]
+    environment:
+      ALEJANDRIA_TEST_URL: http://frontend:8080
+    depends_on:
+      frontend:
+        condition: service_healthy
+      publisher:
+        condition: service_started

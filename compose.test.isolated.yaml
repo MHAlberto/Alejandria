@@ -1,0 +1,10 @@
+services:
+  api:
+    ports: !reset []
+  frontend:
+    image: alejandria-frontend:latest
+    ports: !reset []
+  ocr-tesseract:
+    image: alejandria-ocr-tesseract:latest
+  publisher:
+    image: alejandria-publisher:latest
