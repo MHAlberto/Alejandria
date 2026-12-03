@@ -1,0 +1,32 @@
+html { font-size: 100%; }
+
+body {
+  margin: 0;
+  padding: 4% 6%;
+  font-family: Georgia, "Times New Roman", serif;
+  line-height: 1.55;
+}
+
+h1, h2, h3 { font-weight: normal; line-height: 1.2; break-after: avoid; }
+h1 { margin: 0 0 1.4em; text-align: center; font-size: 1.75em; }
+h2 { margin: 1.6em 0 .7em; font-size: 1.25em; }
+p { margin: 0 0 .85em; hyphens: auto; }
+p + p { text-indent: 1.2em; }
+
+/* Portadilla y navegación generadas por Pandoc. */
+.titlepage { padding-top: 18%; text-align: center; }
+.titlepage h1, h1.title { font-size: 2em; }
+.author, .subtitle { text-align: center; text-indent: 0; }
+.author { margin-top: 1.6em; }
+.subtitle { font-style: italic; }
+nav ol { padding-inline-start: 1.4em; }
+nav li { margin-bottom: .45em; }
+
+blockquote { margin: 1.25em 0 1.25em 1em; padding-left: .8em; border-left: .1em solid; }
+.footnotes { margin-top: 1.5em; font-size: .9em; }
+figure { margin: 1.6em 0; text-align: center; }
+img { max-width: 100%; height: auto; }
+figcaption { margin-top: .5em; font-size: .9em; font-style: italic; }
+table { max-width: 100%; border-collapse: collapse; }
+th, td { padding: .3em; border-bottom: .05em solid; }
+pre { white-space: pre-wrap; overflow-wrap: break-word; }

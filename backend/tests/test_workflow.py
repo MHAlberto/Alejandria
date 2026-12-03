@@ -1,6 +1,7 @@
 import io
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import anyio
 import pytest
@@ -110,19 +111,44 @@ def test_markdown_resources_are_local(tmp_path):
         publishing.prepare_ast(ast, tmp_path, tmp_path)
 
 
+def test_main_templates_are_selected_by_format(client):
+    prefix = "/api/v1/books/" + ingest(client)["id"]
+    assert client.put(prefix + "/manuscript", json={"markdown": "# Muestra", "expected": None}).is_success
+    exports = prefix + "/exports"
+    for format_name, template in (("pdf", "typst-a5"), ("epub", "epub-sigil")):
+        response = client.post(exports, json={"format": format_name})
+        assert response.status_code == 202
+        assert response.json()["params"]["template"] == template
+    assert client.post(exports, json={"format": "epub", "template": "typst-a5"}).status_code == 422
+    assert client.post(exports, json={"format": "pdf", "template": "epub-sigil"}).status_code == 422
+    legacy = client.post(exports, json={"format": "pdf", "template": "clasica"})
+    assert legacy.json()["params"]["template"] == "clasica"
+
+
 def test_mcp_discovery_tools_and_restrictions(client):
-    book = ingest(client)
+    core.ensure_root()
+    (core.ROOT / "inbox" / "prueba.pdf").write_bytes(scan_bytes())
 
     async def use_server():
         params = StdioServerParameters(command=sys.executable, args=["-m", "alejandria.mcp"],
-                                       env={"ALEJANDRIA_ROOT": str(core.ROOT)})
+                                       env={"ALEJANDRIA_ROOT": str(core.ROOT),
+                                            "PYTHONPATH": str(Path(core.__file__).resolve().parents[1])})
         async with stdio_client(params) as (incoming, outgoing):
             async with ClientSession(incoming, outgoing) as session:
                 await session.initialize()
                 listing = await session.list_tools()
                 names = {tool.name for tool in listing.tools}
-                assert {"list_books", "run_ocr", "get_job_status"} <= names
+                assert {"ingest_book", "list_books", "run_ocr", "get_job_status"} <= names
                 assert all("approve" not in name for name in names)
+                rejected = await session.call_tool("ingest_book", {"filename": "../prueba.pdf"})
+                assert rejected.isError
+                imported = await session.call_tool("ingest_book", {
+                    "filename": "prueba.pdf", "title": "Prueba desde MCP",
+                })
+                assert not imported.isError
+                book, = core.list_books()
+                assert book["title"] == "Prueba desde MCP"
+                assert core.verify_original(book["id"])["valid"]
                 assert not (await session.call_tool("get_book", {"book_id": book["id"]})).isError
                 assert (await session.call_tool("get_book", {"book_id": "../etc"})).isError
                 outcome = await session.call_tool("run_ocr", {"book_id": book["id"], "processing": {}})

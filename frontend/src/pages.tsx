@@ -119,7 +119,7 @@ function ReviewHistory({ path, review }: { path: string; review: string }) {
   const history = useQuery({ queryKey: ['review-history',path,review], queryFn: () => api<{id: number; actor: string; state: string; created: number}[]>(path + '/reviews/' + review + '/history'), enabled: open, refetchInterval: 2500 });
   return <details onToggle={event => setOpen(event.currentTarget.open)}><summary>Historial</summary><ErrorNote error={history.error}/><ul>{history.data?.map(event => <li key={event.id}>{date(event.created)} · {event.actor} · {event.state}</li>)}</ul></details>;
 }
-type Template = { name: string; font: string; size: string; margin: string };
+type Template = { name: string; font: string; size: string; margin: string; formats: string[] };
 const useTemplates = () => useQuery({ queryKey: ['templates'], queryFn: () => api<Record<string, Template>>('/templates') });
 export function Templates() {
   const items = useTemplates();
@@ -131,11 +131,13 @@ export function Exports() {
 }
 function ExportQueue({ id }: { id: string }) {
   const templates = useTemplates();
+  const [format, setFormat] = useState('epub');
+  const editorial = format === 'pdf' || format === 'epub';
   const path = bookPath(id) + '/exports';
   const cache = useQueryClient();
   const items = useQuery({ queryKey: ['exports',id], queryFn: () => api<Job[]>(path), refetchInterval: 2000 });
   const build = useMutation({ mutationFn: (form: FormData) => api(path, { format: form.get('format'), template: form.get('template'), final: form.has('final') }), onSuccess: () => cache.invalidateQueries({ queryKey: ['exports',id] }) });
-  return <><form className="section inset toolbar" onSubmit={event => { event.preventDefault(); build.mutate(new FormData(event.currentTarget)); }}><label className="field">Formato<select name="format"><option value="epub">EPUB 3</option><option value="pdf">PDF editorial</option><option value="md">Markdown</option><option value="searchable">PDF buscable</option></select></label>
-    <label className="field">Plantilla<select name="template">{Object.entries(templates.data || {}).map(([key,item]) => <option key={key} value={key}>{item.name}</option>)}</select></label><label><input name="final" type="checkbox"/> Edición aprobada</label><button className="primary" disabled={build.isPending || !templates.data}>Generar exportación</button></form>
+  return <><form className="section inset toolbar" onSubmit={event => { event.preventDefault(); build.mutate(new FormData(event.currentTarget)); }}><label className="field">Formato<select name="format" value={format} onChange={event => setFormat(event.target.value)}><option value="epub">EPUB 3</option><option value="pdf">PDF editorial</option><option value="md">Markdown</option><option value="searchable">PDF buscable</option></select></label>
+    {editorial && <label className="field">Plantilla<select key={format} name="template">{Object.entries(templates.data || {}).filter(([, item]) => item.formats.includes(format)).map(([key, item]) => <option key={key} value={key}>{item.name}</option>)}</select></label>}{format !== 'searchable' && <label><input name="final" type="checkbox"/> Edición aprobada</label>}<button className="primary" disabled={build.isPending || (editorial && !templates.data)}>Generar exportación</button></form>
     <ErrorNote error={build.error || items.error || templates.error}/><section className="section">{items.data?.map(job => <div className="list-row" key={job.id}><span><strong>{job.params.format?.toUpperCase()}</strong><small>{job.params.final ? 'Edición aprobada' : 'Borrador'} · {jobNames[job.state]} {job.error}</small></span>{job.state === 'completed' && <a className="push" href={url(path + '/' + job.id + '/download')}>Descargar</a>}</div>)}{items.isSuccess && !items.data.length && <Empty title="No hay exportaciones"/>}</section></>;
 }

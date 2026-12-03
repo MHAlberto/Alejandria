@@ -68,11 +68,21 @@ test('importa escaneo, ejecuta OCR, revisa Markdown y publica', async ({ page, r
   await page.getByRole('textbox', { name: 'Revisor' }).fill('Editor de prueba');
   await page.getByRole('button', { name: 'Aprobar revisión' }).click();
   await expect(page.getByText('Revisión aprobada')).toBeVisible();
+  const editorUrl = page.url();
+  await page.goto('/exportaciones?book=' + book);
+  const templatePicker = page.getByLabel('Plantilla');
+  await expect(templatePicker).toHaveValue('epub-sigil');
+  await page.getByLabel('Formato').selectOption('pdf');
+  await expect(templatePicker).toHaveValue('typst-a5');
+  await expect(templatePicker.locator('option[value="epub-sigil"]')).toHaveCount(0);
   const formats = ['epub', 'pdf', 'searchable'];
   const queued = await Promise.all(formats.map(async format => {
     const response = await request.post(api + '/exports', { data: { format, final: format !== 'searchable' } });
     expect(response.status()).toBe(202);
-    return await response.json() as Job;
+    const job = await response.json() as Job;
+    const expectedTemplate = { epub: 'epub-sigil', pdf: 'typst-a5', searchable: null };
+    expect(job.params).toHaveProperty('template', expectedTemplate[format as keyof typeof expectedTemplate]);
+    return job;
   }));
   await Promise.all(queued.map(async ({id}, index) => {
     await expect.poll(async () => {
@@ -84,7 +94,7 @@ test('importa escaneo, ejecuta OCR, revisa Markdown y publica', async ({ page, r
     expect(file.ok()).toBeTruthy();
     expect((await file.body()).subarray(0, formats[index] === 'epub' ? 2 : 4).toString()).toBe(formats[index] === 'epub' ? 'PK' : '%PDF');
   }));
-  await page.reload();
+  await page.goto(editorUrl);
   await expect(editor).toContainText('Corrección editorial verificada.');
 });
 

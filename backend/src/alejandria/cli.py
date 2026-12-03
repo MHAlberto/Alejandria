@@ -99,7 +99,7 @@ def review(book_id: str):
 
 
 @app.command("export")
-def export_command(book_id: str, format: str, template: str = "clasica", final: bool = False):
+def export_command(book_id: str, format: str, template: str | None = None, final: bool = False):
     show(lambda: publishing.create_export(book_id, ExportRequest(
         format=format, template=template, final=final).model_dump()))
 

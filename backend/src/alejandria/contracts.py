@@ -2,6 +2,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from .templates import ExportTemplate
+
 Engine = Literal["tesseract", "paddle", "docling"]
 Severity = Literal["critical", "high", "medium", "low", "informational"]
 RevisionId = Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")]
@@ -85,5 +87,5 @@ class Decision(RequestModel):
 
 class ExportRequest(RequestModel):
     format: Literal["md", "epub", "pdf", "searchable"]
-    template: Literal["clasica", "historia", "ensayo", "literatura"] = "clasica"
+    template: ExportTemplate | None = None
     final: bool = False

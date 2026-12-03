@@ -5,6 +5,7 @@ from pydantic import Field
 
 from . import core, documents, jobs, publishing
 from .contracts import Chapter, ExportRequest, Figure, Processing, Review, RevisionId
+from .templates import ExportTemplate
 
 server = FastMCP("Alejandría")
 Page = Annotated[int, Field(ge=1)]
@@ -134,7 +135,7 @@ def get_revision_history(book_id: RevisionId) -> list[dict]:
 
 @server.tool()
 def create_export(book_id: RevisionId, format: Literal["md", "pdf", "epub", "searchable"],
-                  template: Literal["clasica", "historia", "ensayo", "literatura"] = "clasica") -> dict:
+                  template: ExportTemplate | None = None) -> dict:
     """Programa un borrador de la revisión actual en el volumen local."""
     return publishing.create_export(book_id, ExportRequest(format=format, template=template).model_dump())
 

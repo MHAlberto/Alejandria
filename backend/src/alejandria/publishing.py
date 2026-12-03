@@ -8,13 +8,8 @@ from tempfile import TemporaryDirectory
 from urllib.parse import unquote
 
 from . import core, jobs
+from .templates import DEFAULTS, TEMPLATES
 
-TEMPLATES = {
-    "clasica": {"name": "Clásica", "font": "DejaVu Serif", "size": "10.5pt", "margin": "28mm"},
-    "historia": {"name": "Historia", "font": "DejaVu Serif", "size": "11pt", "margin": "25mm"},
-    "ensayo": {"name": "Ensayo académico", "font": "DejaVu Sans", "size": "10pt", "margin": "26mm"},
-    "literatura": {"name": "Literatura", "font": "DejaVu Serif", "size": "11.5pt", "margin": "31mm"},
-}
 FORMAT_EXT = {"md": "md", "epub": "epub", "pdf": "pdf", "searchable": "pdf"}
 TEMPLATE_DIR = Path(os.getenv("ALEJANDRIA_TEMPLATES", "/app/templates"))
 
@@ -35,6 +30,10 @@ def assert_final(conn, book_id, revision):
 
 def create_export(book_id, params):
     core.book(book_id)
+    output_format = params["format"]
+    template = params.get("template") or DEFAULTS.get(output_format)
+    if output_format in DEFAULTS and output_format not in TEMPLATES.get(template, {}).get("formats", []):
+        raise core.InputError("La plantilla seleccionada no admite este formato")
     if params["format"] == "searchable" and params["final"]:
         raise core.InputError("El PDF buscable es una copia auxiliar del original")
     with core.db(write=True) as conn:
@@ -44,7 +43,7 @@ def create_export(book_id, params):
             raise core.Conflict("Guarda una revisión del manuscrito antes de exportar")
         if params["final"]:
             assert_final(conn, book_id, revision)
-        return jobs.enqueue_in(conn, book_id, "export", {**params, "revision": revision}, 1)
+        return jobs.enqueue_in(conn, book_id, "export", {**params, "template": template, "revision": revision}, 1)
 
 
 def run(args, cwd, timeout=180):
@@ -129,30 +128,45 @@ def run_export(job, owner, ttl):
                 temporary = markdown
             elif params["format"] == "epub":
                 css = TEMPLATE_DIR / "epub" / f"{params['template']}.css"
-                run(["pandoc", "-f", "json", "-t", "epub3", "--toc", "--css", str(css),
+                run(["pandoc", "-f", "json", "-t", "epub3", "--toc", "-M", "toc-title=Índice", "--css", str(css),
                      *metadata, ast_path.name, "-o", temporary.name], directory)
                 run(["java", "-jar", "/usr/share/java/epubcheck.jar", str(temporary)], directory)
             else:
-                template = TEMPLATES[params["template"]]
-                layout = directory / "layout.json"
-                layout.write_text(json.dumps({"margin": {"x": template["margin"], "y": template["margin"]}}),
-                                  encoding="utf-8")
-                run(["pandoc", "-f", "json", "-t", "typst", "--standalone", "--toc",
-                     "-V", f"mainfont={template['font']}", "-V", f"fontsize={template['size']}",
-                     "--metadata-file", layout.name,
-                     *metadata, ast_path.name, "-o", "book.typ"], directory)
-                run(["typst", "compile", "--root", str(directory), "book.typ", temporary.name], directory)
+                write_pdf(params["template"], metadata, ast_path, temporary,
+                          author=record["author"], with_index=any(block["t"] == "Header" for block in ast["blocks"]))
         jobs.checkpoint(job["id"], owner, ttl)
         with core.db(write=True) as conn:
             if params["final"]:
                 assert_final(conn, book_id, params["revision"])
             core.atomic(output, temporary.read_bytes())
             core.write_json(output.parent / "validation.json", {
-                "format": params["format"], "revision": params["revision"], "final": params["final"],
+                "format": params["format"], "template": params["template"],
+                "revision": params["revision"], "final": params["final"],
                 "checks": {"epubcheck": params["format"] == "epub",
                            "pandoc_ast": params["format"] != "searchable",
                            "typst": params["format"] == "pdf"},
             })
+
+
+def write_pdf(template_id, metadata, ast_path, output, *, author, with_index):
+    directory = ast_path.parent
+    options = ["--toc"]
+    inputs = []
+    if template_id == "typst-a5":
+        style = "libro-a5.typ"
+        shutil.copyfile(TEMPLATE_DIR / "typst" / style, directory / style)
+        options = ["-V", f"template={style}"]
+        inputs = ["--input", f"author={author}", "--input", f"index={str(with_index).lower()}"]
+    else:
+        template = TEMPLATES[template_id]
+        layout = directory / "layout.json"
+        margins = {"x": template["margin"], "y": template["margin"]}
+        layout.write_text(json.dumps({"margin": margins}), encoding="utf-8")
+        options += ["-V", f"mainfont={template['font']}", "-V", f"fontsize={template['size']}",
+                    "--metadata-file", layout.name]
+    run(["pandoc", "-f", "json", "-t", "typst", "--standalone", *options, *metadata,
+         ast_path.name, "-o", "book.typ"], directory)
+    run(["typst", "compile", "--root", str(directory), *inputs, "book.typ", output.name], directory)
 
 
 def export_job(book_id, job_id):

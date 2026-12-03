@@ -35,7 +35,8 @@ La [API interactiva](http://localhost:8000/docs) también queda disponible al le
 
 ## Documentación
 
-- [Instalación](docs/INSTALLATION.md) y [flujo editorial](docs/WORKFLOW.md)
+- [Primera prueba con un libro y otra IA](docs/WORKFLOW.md#primera-prueba-con-otra-ia)
+- [Instalación](docs/INSTALLATION.md), [flujo editorial](docs/WORKFLOW.md) y [plantillas principales](docs/TEMPLATES.md)
 - [Arquitectura](docs/ARCHITECTURE.md) y [API](docs/API.md)
 - [Estado y pruebas verificadas](docs/IMPLEMENTATION_STATUS.md) y [limitaciones](docs/KNOWN_ISSUES.md)
 
