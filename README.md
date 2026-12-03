@@ -1,14 +1,44 @@
 # Alejandría Studio
 
-Alejandría conserva escaneos de libros y ayuda a reconstruir, revisar y publicar sus transcripciones en un entorno local.
+[![CI](https://github.com/MHAlberto/Alejandria/actions/workflows/ci.yaml/badge.svg)](https://github.com/MHAlberto/Alejandria/actions/workflows/ci.yaml)
+[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-17624f)](LICENSE)
+
+Preservación digital de libros escaneados con OCR, revisión editorial y publicación local.
+
+![Recreación artística de la Biblioteca de Alejandría con columnas de piedra, mesas de lectura y estanterías de papiros](docs/assets/biblioteca-alejandria.jpg)
+
+*Recreación artística de la Biblioteca de Alejandría generada con IA.*
+
+## Inicio rápido
+
+Con Docker y Docker Compose disponibles, ejecuta estos comandos:
 
 ```sh
+git clone https://github.com/MHAlberto/Alejandria.git
+cd Alejandria
 docker compose up -d --build --wait
 ```
 
-- [Alejandría Studio](http://localhost:5173)
-- [API y Swagger](http://localhost:8000/docs)
+1. Abre [Alejandría Studio](http://localhost:5173) e importa un PDF desde **Digitalizar libro**.
+2. Selecciona una página o un capítulo en el editor y pulsa **Ejecutar OCR**. Puedes cotejar el texto reconocido con el escaneo.
+3. Pulsa **Generar Markdown**, edita el manuscrito y guarda una revisión. Usa **Exportaciones** para generar un EPUB, un PDF editorial, una copia buscable o el archivo Markdown.
 
-Abre **Digitalizar libro**, importa un PDF y entra en su editor. Selecciona una página o un capítulo, ejecuta Tesseract y examina el escaneo y el texto reconocido. Usa **Generar Markdown** para iniciar la transcripción y **Guardar revisión** para registrar cambios.
+La [API interactiva](http://localhost:8000/docs) también queda disponible al levantar los servicios.
 
-Consulta [instalación](docs/INSTALLATION.md), [flujo editorial](docs/WORKFLOW.md), [API](docs/API.md), [CLI y MCP](docs/MCP.md), [registro de modelos](docs/MODEL_REGISTRY.md) y [estado de implementación](docs/IMPLEMENTATION_STATUS.md).
+## Qué incluye
+
+- Conservación del PDF original con SHA-256 y trazabilidad del texto reconocido por página.
+- Tesseract en el perfil predeterminado y perfiles opcionales de PaddleOCR y Docling. [Registro de modelos](docs/MODEL_REGISTRY.md) · [Pruebas de OCR](benchmarks/README.md)
+- Historial de revisiones Markdown, incidencias editoriales y aprobación de ediciones.
+- Publicación en EPUB 3 con EPUBCheck, PDF mediante Typst y copia buscable mediante OCRmyPDF.
+- CLI y servidor MCP para consultar la biblioteca, programar trabajos y registrar propuestas. [CLI y MCP](docs/MCP.md)
+
+## Documentación
+
+- [Instalación](docs/INSTALLATION.md) y [flujo editorial](docs/WORKFLOW.md)
+- [Arquitectura](docs/ARCHITECTURE.md) y [API](docs/API.md)
+- [Estado y pruebas verificadas](docs/IMPLEMENTATION_STATUS.md) y [limitaciones](docs/KNOWN_ISSUES.md)
+
+## Reportar un problema
+
+Usa [Issues en GitHub](https://github.com/MHAlberto/Alejandria/issues/new/choose) para reportar un fallo o documentar un caso de OCR. Para que otra persona pueda reproducirlo, incluye la versión, los pasos y, si procede, una muestra sintética o autorizada.
