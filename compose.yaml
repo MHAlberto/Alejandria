@@ -1,0 +1,68 @@
+name: alejandria
+x-core: &core
+  image: alejandria-core:local
+  build:
+    context: ./backend
+    target: base
+  restart: unless-stopped
+  volumes:
+    - library:/data
+  environment:
+    ALEJANDRIA_MAX_UPLOAD_MB: ${ALEJANDRIA_MAX_UPLOAD_MB:-250}
+    ALEJANDRIA_ENGINE_TIMEOUT: ${ALEJANDRIA_ENGINE_TIMEOUT:-180}
+    ALEJANDRIA_TESSERACT_URL: http://ocr-tesseract:8010
+    ALEJANDRIA_PADDLE_URL: http://ocr-paddle:8010
+    ALEJANDRIA_DOCLING_URL: http://ocr-docling:8010
+services:
+  api:
+    <<: *core
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health')"]
+      interval: 10s
+      timeout: 4s
+      retries: 5
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5173:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+  worker:
+    <<: *core
+    command: ["python", "-m", "alejandria.worker", "ocr"]
+    mem_limit: ${ALEJANDRIA_WORKER_MEMORY:-2g}
+    depends_on:
+      api:
+        condition: service_healthy
+      ocr-tesseract:
+        condition: service_healthy
+  ocr-tesseract:
+    build:
+      context: ./backend
+      target: ocr
+    command: ["uvicorn", "alejandria.engine:app", "--host", "0.0.0.0", "--port", "8010"]
+    restart: unless-stopped
+    mem_limit: ${ALEJANDRIA_OCR_MEMORY:-2g}
+    healthcheck: &engine-health
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8010/health')"]
+      interval: 10s
+      timeout: 4s
+      retries: 5
+  publisher:
+    build:
+      context: ./backend
+      target: publisher
+    command: ["python", "-m", "alejandria.worker", "export"]
+    volumes:
+      - library:/data
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  library:
+  models:

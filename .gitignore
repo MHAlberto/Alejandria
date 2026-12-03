@@ -1,0 +1,15 @@
+/.env
+/.npm-cache/
+/workspace/*
+!/workspace/.gitkeep
+node_modules/
+dist/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+playwright-report/
+test-results/
+*.sqlite*
+*.traineddata
+*.log
